@@ -20,20 +20,16 @@ jobs:
 
       - name: Extract source
         run: |
-          ls -la
-          ARCHIVE=«$(find . -maxdepth 1 -type f -iname ‘*.zip’ -print -quit)»
-          test -n «$ARCHIVE» || { echo «ZIP not found in repo root»; exit 1; }
-          echo «Using archive: $ARCHIVE»
           mkdir source
-          python3 -m zipfile -e «$ARCHIVE» source
-          GRADLEW=«$(find source -name gradlew -type f -print -quit)»
-          test -n «$GRADLEW» || { echo «gradlew not found in archive»; exit 1; }
-          echo «PROJECT_DIR=$(dirname «$GRADLEW»)» >> «$GITHUB_ENV»
+          python3 -m zipfile -e SuperbWarfare-0.8.9.2-Drone-Ammo-Redstone-Protect-v3-source.zip source
+          GRADLEW=$(find source -name gradlew -type f | head -n 1)
+          echo Found gradlew: $GRADLEW
+          [ -z $GRADLEW ] && exit 1
+          echo PROJECT_DIR=$(dirname $GRADLEW) >> $GITHUB_ENV
 
       - name: Build mod
         run: |
-          cd «$PROJECT_DIR»
-          sed -i ‘s/\r$//‘ gradlew
+          cd $PROJECT_DIR
           chmod +x gradlew
           ./gradlew build
 
